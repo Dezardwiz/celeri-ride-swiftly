@@ -28,6 +28,8 @@ const DriverOnboarding = () => {
 
   useEffect(() => {
     if (!user) return;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
     supabase
       .from("drivers")
       .select("id, onboarding_status, rejection_reason, is_approved")
@@ -40,10 +42,31 @@ const DriverOnboarding = () => {
           setRejectionReason((data as any).rejection_reason ?? null);
           if ((data as any).onboarding_status === "approved" || data.is_approved) {
             navigate("/driver", { replace: true });
+            return;
           }
+          channel = supabase
+            .channel(`driver-onboarding-${data.id}`)
+            .on(
+              "postgres_changes",
+              { event: "UPDATE", schema: "public", table: "drivers", filter: `id=eq.${data.id}` },
+              (payload) => {
+                const next = payload.new as any;
+                setOnboardingStatus(next.onboarding_status ?? "pending_documents");
+                setRejectionReason(next.rejection_reason ?? null);
+                if (next.onboarding_status === "approved" || next.is_approved) {
+                  toast.success("Cadastro aprovado! Você já pode ficar online.");
+                  navigate("/driver", { replace: true });
+                }
+              }
+            )
+            .subscribe();
         }
         setLoadingDriver(false);
       });
+
+    return () => {
+      if (channel) supabase.removeChannel(channel);
+    };
   }, [user, navigate]);
 
   const { docs, loading, uploading, upload } = useDriverDocuments(driverId);
@@ -101,8 +124,8 @@ const DriverOnboarding = () => {
   }
 
   return (
-    <div className="min-h-dvh bg-background pb-12">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm px-4 py-3">
+    <div className="min-h-dvh bg-background pb-12 pb-safe">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img src={geleriLogo} alt="Celeri" className="h-8 w-8 rounded-lg" />
@@ -123,7 +146,7 @@ const DriverOnboarding = () => {
               <div className="space-y-1">
                 <p className="font-medium">Documentos em análise</p>
                 <p className="text-sm text-muted-foreground">
-                  Nossa equipe está revisando seus documentos. Você receberá uma notificação quando estiver liberado para receber corridas.
+                  Nossa equipe está revisando seus documentos. Assim que aprovado, esta tela libera automaticamente.
                 </p>
               </div>
             </CardContent>
@@ -148,7 +171,7 @@ const DriverOnboarding = () => {
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <h2 className="font-display text-2xl font-semibold">Envie seus documentos</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Para sua segurança e a dos passageiros, precisamos verificar sua identidade e os dados da moto.
+            Para sua segurança e a dos passageiros, envie foto ou PDF nítido da CNH e dos dados da moto.
           </p>
         </motion.div>
 
@@ -196,8 +219,7 @@ const DriverOnboarding = () => {
                       <label className="block">
                         <input
                           type="file"
-                          accept="image/*"
-                          capture="environment"
+                          accept="image/*,application/pdf"
                           className="hidden"
                           disabled={isUploading || onboardingStatus === "in_review"}
                           onChange={(e) => handleFile(d.type, e.target.files?.[0] ?? null)}

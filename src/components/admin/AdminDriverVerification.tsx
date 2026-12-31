@@ -65,7 +65,18 @@ export const AdminDriverVerification = () => {
     setLoading(false);
   };
 
-  useEffect(() => { fetchDrivers(); }, []);
+  useEffect(() => {
+    fetchDrivers();
+    const ch = supabase
+      .channel("admin-driver-verification")
+      .on("postgres_changes", { event: "*", schema: "public", table: "drivers" }, () => {
+        fetchDrivers();
+      })
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, []);
 
   const expandDriver = async (driverId: string) => {
     if (expanded === driverId) { setExpanded(null); return; }
@@ -117,7 +128,17 @@ export const AdminDriverVerification = () => {
         .update({ onboarding_status: "approved", is_approved: true, rejection_reason: null })
         .eq("id", driver.id);
       if (error) toast.error(error.message);
-      else { toast.success("Mototaxista aprovado"); fetchDrivers(); }
+      else {
+        toast.success("Mototaxista aprovado!");
+        supabase.functions.invoke("send-ride-event", {
+          body: {
+            user_ids: [driver.user_id],
+            title: "✅ Cadastro aprovado na CELERI!",
+            body: "Seus documentos foram aprovados. Você já pode ficar online e receber corridas.",
+          },
+        }).catch(console.error);
+        fetchDrivers();
+      }
     } else {
       const reason = reasons[driver.id]?.trim() || "Documentos insuficientes";
       const { error } = await supabase
@@ -125,7 +146,17 @@ export const AdminDriverVerification = () => {
         .update({ onboarding_status: "rejected", is_approved: false, rejection_reason: reason })
         .eq("id", driver.id);
       if (error) toast.error(error.message);
-      else { toast.success("Cadastro rejeitado"); fetchDrivers(); }
+      else {
+        toast.success("Cadastro rejeitado");
+        supabase.functions.invoke("send-ride-event", {
+          body: {
+            user_ids: [driver.user_id],
+            title: "⚠️ Revisão de documentos CELERI",
+            body: `Motivo: ${reason}. Abra o app para reenviar.`,
+          },
+        }).catch(console.error);
+        fetchDrivers();
+      }
     }
   };
 
@@ -183,7 +214,7 @@ export const AdminDriverVerification = () => {
                                   variant={doc.status === "approved" ? "default" : doc.status === "rejected" ? "destructive" : "secondary"}
                                   className="text-[10px] uppercase mt-1"
                                 >
-                                  {doc.status}
+                                  {doc.status === "approved" ? "Aprovado" : doc.status === "rejected" ? "Rejeitado" : "Em análise"}
                                 </Badge>
                               ) : (
                                 <span className="text-xs text-muted-foreground">Não enviado</span>
@@ -191,13 +222,13 @@ export const AdminDriverVerification = () => {
                             </div>
                             {doc && (
                               <div className="flex gap-1 shrink-0">
-                                <Button size="icon" variant="ghost" onClick={() => viewDoc(doc)} title="Ver">
+                                <Button size="icon" variant="ghost" onClick={() => viewDoc(doc)} title="Ver documento">
                                   <Eye className="h-4 w-4" />
                                 </Button>
                                 <Button size="icon" variant="ghost" onClick={() => reviewDoc(doc, "approved")} title="Aprovar">
                                   <Check className="h-4 w-4 text-primary" />
                                 </Button>
-                                <Button size="icon" variant="ghost" title="Rejeitar" onClick={() => viewDoc(doc)}>
+                                <Button size="icon" variant="ghost" title="Rejeitar documento" onClick={() => reviewDoc(doc, "rejected", reasons[d.id]?.trim() || "Documento ilegível")}>
                                   <X className="h-4 w-4 text-destructive" />
                                 </Button>
                               </div>

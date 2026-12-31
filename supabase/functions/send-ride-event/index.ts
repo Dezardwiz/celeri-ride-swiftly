@@ -43,13 +43,30 @@ async function sendPush(sub: any, payload: object, privateKey: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+    const token = authHeader.replace("Bearer ", "");
+    const { data: userRes, error: authErr } = await createClient(supabaseUrl, anonKey || serviceRoleKey).auth.getUser(token);
+    if (authErr || !userRes?.user) {
+      return new Response(JSON.stringify({ error: "Invalid token" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { user_ids, title, body, data } = await req.json();
     if (!Array.isArray(user_ids) || user_ids.length === 0 || !title) {
       return new Response(JSON.stringify({ error: "user_ids and title required" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
     const privateKey = Deno.env.get("VAPID_PRIVATE_KEY")!;
     const { data: subs } = await supabase.from("push_subscriptions").select("*").in("user_id", user_ids);
     if (!subs?.length) return new Response(JSON.stringify({ sent: 0 }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });

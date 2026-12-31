@@ -80,7 +80,7 @@ const DriverAuth = () => {
       email,
       password,
       options: {
-        data: { full_name: fullName },
+        data: { full_name: fullName, phone: phone.trim() || null },
         emailRedirectTo: window.location.origin + "/driver",
       },
     });
@@ -89,6 +89,13 @@ const DriverAuth = () => {
       toast.error(authError?.message ?? "Erro ao criar conta");
       setLoading(false);
       return;
+    }
+
+    if (phone.trim()) {
+      await supabase
+        .from("profiles")
+        .update({ full_name: fullName, phone: phone.trim() })
+        .eq("user_id", authData.user.id);
     }
 
     // 2. Assign driver role

@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 export interface DriverInfo {
   id: string;
   name: string;
+  phone: string | null;
   plate: string;
   moto_model: string;
   photo_url: string | null;
@@ -29,13 +30,14 @@ export function useDriverInfo(driverId?: string | null) {
       if (!d || !active) return;
       const { data: p } = await supabase
         .from("profiles")
-        .select("full_name")
+        .select("full_name, phone")
         .eq("user_id", (d as any).user_id)
         .maybeSingle();
       if (!active) return;
       setDriver({
         id: d.id,
         name: (p as any)?.full_name ?? "Mototaxista",
+        phone: (p as any)?.phone ?? null,
         plate: d.plate,
         moto_model: d.moto_model,
         photo_url: d.photo_url,

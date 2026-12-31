@@ -134,24 +134,42 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { ride_id, origin_lat, origin_lng, origin_address, destination_address, estimated_price } =
-      await req.json();
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY")!;
     const vapidPublicKey =
       "BPHBYjPl_lpeH6XWXCgVhGom_2u_MOME843nDTGxEVu_RdVnwUdXVjkfMYiKu87YixaCyTO8RaXwuf5GIQIjbKE";
 
     const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const token = authHeader.replace("Bearer ", "");
+    const { data: userRes, error: authErr } = await createClient(supabaseUrl, anonKey || serviceRoleKey).auth.getUser(token);
+    if (authErr || !userRes?.user) {
+      return new Response(JSON.stringify({ error: "Invalid token" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
-    // Find nearby available drivers (within ~8km using simple lat/lng math)
+    const { ride_id, origin_lat, origin_lng, origin_address, destination_address, estimated_price } =
+      await req.json();
+
+    // Find nearby approved & available drivers (within ~8km using simple lat/lng math)
     const latDelta = 8 / 111; // ~8km in degrees
     const lngDelta = 8 / (111 * Math.cos((origin_lat * Math.PI) / 180));
 
     const { data: drivers } = await supabase
       .from("drivers")
       .select("user_id")
+      .eq("is_approved", true)
       .eq("status", "available")
       .gte("location_lat", origin_lat - latDelta)
       .lte("location_lat", origin_lat + latDelta)

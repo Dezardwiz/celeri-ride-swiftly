@@ -18,11 +18,14 @@ import { AdminSos } from "@/components/admin/AdminSos";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 import { Shield, Users, Car, DollarSign, BarChart3, LogOut, UserCheck, Wallet, MapPin, Percent, Ban, BadgeCheck, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { playSound } from "@/lib/notifications";
 import geleriLogo from "@/assets/geleri-logo.jpeg";
 
 const Admin = () => {
   const { user, loading, signOut } = useAuth();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [openSosCount, setOpenSosCount] = useState(0);
 
   useEffect(() => {
     if (loading) return;
@@ -34,6 +37,31 @@ const Admin = () => {
       setIsAdmin(!error && !!data);
     });
   }, [user, loading]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    const refreshSosCount = async () => {
+      const { count } = await supabase
+        .from("sos_alerts")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "open");
+      setOpenSosCount(count ?? 0);
+    };
+    refreshSosCount();
+    const ch = supabase
+      .channel("admin-global-sos")
+      .on("postgres_changes", { event: "*", schema: "public", table: "sos_alerts" }, (p) => {
+        if (p.eventType === "INSERT") {
+          playSound("sos");
+          toast.error("🚨 EMERGÊNCIA: Novo alerta SOS na Central de Segurança!");
+        }
+        refreshSosCount();
+      })
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [isAdmin]);
 
   if (loading || isAdmin === null) {
     return (
@@ -120,8 +148,13 @@ const Admin = () => {
               <span>Relatórios</span>
             </TabsTrigger>
             <TabsTrigger value="sos" className="shrink-0 gap-1.5 rounded-lg px-3 py-2 text-xs">
-              <ShieldAlert className="h-4 w-4 text-destructive" />
+              <ShieldAlert className={`h-4 w-4 text-destructive ${openSosCount > 0 ? "animate-pulse" : ""}`} />
               <span>SOS</span>
+              {openSosCount > 0 && (
+                <span className="ml-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+                  {openSosCount}
+                </span>
+              )}
             </TabsTrigger>
           </TabsList>
 

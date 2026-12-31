@@ -3,11 +3,13 @@ import { motion } from "framer-motion";
 import L from "leaflet";
 import { MONTES_CLAROS } from "@/lib/geo";
 import { fetchRoute } from "@/lib/routing";
-import { Navigation, X, ChevronRight, CheckCircle2, MapPin, ExternalLink, MessageCircle } from "lucide-react";
+import { Navigation, X, ChevronRight, CheckCircle2, MapPin, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import { openExternalNavigation } from "@/lib/externalNav";
 import SosButton from "@/components/SosButton";
 import RideChatSheet from "@/components/RideChatSheet";
 import { useRideChat } from "@/hooks/useRideChat";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
 import "leaflet/dist/leaflet.css";
 
@@ -41,10 +43,10 @@ const driverIcon = makeIcon(
 );
 
 const STATUS_LABELS: Record<string, { label: string; action: string; color: string }> = {
-  ACCEPTED: { label: "Indo até o passageiro", action: "Cheguei no local", color: "bg-primary" },
-  ARRIVING: { label: "A caminho do passageiro", action: "Cheguei no local", color: "bg-primary" },
-  ARRIVED: { label: "Aguardando passageiro", action: "Iniciar corrida", color: "bg-success" },
-  IN_PROGRESS: { label: "Corrida em andamento", action: "Finalizar corrida", color: "bg-success" },
+  ACCEPTED: { label: "Indo até o passageiro", action: "Cheguei no local", color: "bg-primary text-primary-foreground" },
+  ARRIVING: { label: "A caminho do passageiro", action: "Cheguei no local", color: "bg-primary text-primary-foreground" },
+  ARRIVED: { label: "Aguardando passageiro", action: "Iniciar corrida", color: "bg-success text-white" },
+  IN_PROGRESS: { label: "Corrida em andamento", action: "Finalizar corrida", color: "bg-success text-white" },
 };
 
 const DriverRideNavigation = ({ ride, onAdvance, onComplete, onCancel }: Props) => {
@@ -54,7 +56,28 @@ const DriverRideNavigation = ({ ride, onAdvance, onComplete, onCancel }: Props) 
   const routeRef = useRef<L.Polyline | null>(null);
   const [driverPos, setDriverPos] = useState<{ lat: number; lng: number } | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [passengerProfile, setPassengerProfile] = useState<{ name: string; phone: string | null }>({
+    name: "Passageiro",
+    phone: null,
+  });
   const { unreadCount } = useRideChat(ride.id, "driver");
+
+  useEffect(() => {
+    if (!ride.passenger_id) return;
+    supabase
+      .from("profiles")
+      .select("full_name, phone")
+      .eq("user_id", ride.passenger_id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) {
+          setPassengerProfile({
+            name: data.full_name || "Passageiro",
+            phone: data.phone || null,
+          });
+        }
+      });
+  }, [ride.passenger_id]);
 
   const pickup = { lat: ride.origin_lat ?? MONTES_CLAROS.center.lat, lng: ride.origin_lng ?? MONTES_CLAROS.center.lng };
   const dropoff = { lat: ride.destination_lat ?? MONTES_CLAROS.center.lat + 0.01, lng: ride.destination_lng ?? MONTES_CLAROS.center.lng + 0.01 };
@@ -189,17 +212,18 @@ const DriverRideNavigation = ({ ride, onAdvance, onComplete, onCancel }: Props) 
       </div>
 
       {/* Bottom panel */}
-      <div className="border-t border-border bg-background p-4 space-y-3">
+      <div className="border-t border-border bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
         <div className="flex gap-1">
           {steps.map((s, i) => (
             <div key={s} className={`h-1 flex-1 rounded-full ${i <= stepIdx ? "bg-primary" : "bg-muted"}`} />
           ))}
         </div>
         <div className="flex items-center justify-between rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs">
-          <span className="font-display uppercase tracking-wider text-primary">Pagamento: {payLabel}</span>
+          <span className="truncate font-medium text-foreground">{passengerProfile.name}</span>
+          <span className="font-display uppercase tracking-wider text-primary">{payLabel}</span>
           {ride.payment_method === "cash" && (
             <span className="text-foreground">
-              {ride.change_for ? `Troco para R$ ${Number(ride.change_for).toFixed(2)}` : "Sem troco"}
+              {ride.change_for ? `Troco R$ ${Number(ride.change_for).toFixed(2).replace(".", ",")}` : "Sem troco"}
             </span>
           )}
           {ride.pin_code && <span className="text-foreground">PIN exigido</span>}
@@ -207,14 +231,16 @@ const DriverRideNavigation = ({ ride, onAdvance, onComplete, onCancel }: Props) 
         {/* External navigation */}
         <div className="flex gap-2">
           <button
+            type="button"
             onClick={() => openExternalNavigation(target.lat, target.lng, "waze")}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-card py-2.5 text-xs font-display uppercase tracking-wider text-foreground"
+            className="press flex flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-card py-2.5 text-xs font-display uppercase tracking-wider text-foreground"
           >
             <ExternalLink size={12} /> Waze
           </button>
           <button
+            type="button"
             onClick={() => openExternalNavigation(target.lat, target.lng, "google")}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-card py-2.5 text-xs font-display uppercase tracking-wider text-foreground"
+            className="press flex flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-card py-2.5 text-xs font-display uppercase tracking-wider text-foreground"
           >
             <ExternalLink size={12} /> Google Maps
           </button>
@@ -224,19 +250,21 @@ const DriverRideNavigation = ({ ride, onAdvance, onComplete, onCancel }: Props) 
         <div className="flex items-center gap-4 text-sm">
           <div className="flex items-center gap-2">
             <MapPin size={14} className="text-muted-foreground" />
-            <span className="text-muted-foreground">{ride.estimated_distance_km?.toFixed(1)} km</span>
+            <span className="text-muted-foreground">{ride.estimated_distance_km?.toFixed(1).replace(".", ",")} km</span>
           </div>
           <div className="text-muted-foreground">~{ride.estimated_duration_min} min</div>
           <div className="ml-auto font-display text-primary">
-            R$ {(ride.estimated_price ?? 0).toFixed(2)}
+            R$ {(ride.estimated_price ?? 0).toFixed(2).replace(".", ",")}
           </div>
         </div>
 
         {/* Action buttons */}
-        <div className="flex gap-3">
+        <div className="flex gap-2.5">
           {ride.status !== "IN_PROGRESS" && (
             <motion.button
+              type="button"
               onClick={onCancel}
+              aria-label="Cancelar corrida"
               className="flex items-center justify-center rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-destructive"
               whileTap={{ scale: 0.95 }}
             >
@@ -244,6 +272,22 @@ const DriverRideNavigation = ({ ride, onAdvance, onComplete, onCancel }: Props) 
             </motion.button>
           )}
           <motion.button
+            type="button"
+            onClick={() => {
+              if (passengerProfile.phone) {
+                window.location.href = `tel:${passengerProfile.phone}`;
+              } else {
+                toast.info("Telefone indisponível — use o Chat para falar com o passageiro");
+              }
+            }}
+            className="flex items-center justify-center rounded-xl border border-border bg-card p-3 text-foreground"
+            whileTap={{ scale: 0.95 }}
+            aria-label="Ligar para passageiro"
+          >
+            <Phone size={20} />
+          </motion.button>
+          <motion.button
+            type="button"
             onClick={() => setChatOpen(true)}
             className="relative flex items-center justify-center rounded-xl border border-border bg-card p-3 text-foreground"
             whileTap={{ scale: 0.95 }}
@@ -257,8 +301,9 @@ const DriverRideNavigation = ({ ride, onAdvance, onComplete, onCancel }: Props) 
             )}
           </motion.button>
           <motion.button
+            type="button"
             onClick={handleAction}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-3.5 font-display text-sm uppercase tracking-wider text-white ${statusInfo.color}`}
+            className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-3.5 font-display text-sm font-bold uppercase tracking-wider ${statusInfo.color}`}
             whileTap={{ scale: 0.97 }}
           >
             {ride.status === "IN_PROGRESS" ? (
@@ -286,8 +331,8 @@ const DriverRideNavigation = ({ ride, onAdvance, onComplete, onCancel }: Props) 
             />
             {pinError && <p className="text-xs text-destructive">Código incorreto</p>}
             <div className="flex gap-2">
-              <button onClick={() => setPinOpen(false)} className="flex-1 rounded-lg border border-border py-2.5 text-xs uppercase text-muted-foreground">Voltar</button>
-              <button onClick={confirmPin} disabled={pinInput.length !== 4} className="flex-1 rounded-lg bg-primary py-2.5 text-xs font-bold uppercase text-primary-foreground disabled:opacity-50">Iniciar</button>
+              <button type="button" onClick={() => setPinOpen(false)} className="flex-1 rounded-lg border border-border py-2.5 text-xs uppercase text-muted-foreground">Voltar</button>
+              <button type="button" onClick={confirmPin} disabled={pinInput.length !== 4} className="flex-1 rounded-lg bg-primary py-2.5 text-xs font-bold uppercase text-primary-foreground disabled:opacity-50">Iniciar</button>
             </div>
           </div>
         </div>
@@ -298,7 +343,7 @@ const DriverRideNavigation = ({ ride, onAdvance, onComplete, onCancel }: Props) 
         onClose={() => setChatOpen(false)}
         rideId={ride.id}
         role="driver"
-        counterpartyName="Passageiro"
+        counterpartyName={passengerProfile.name}
       />
     </motion.div>
   );
