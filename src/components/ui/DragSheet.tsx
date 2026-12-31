@@ -35,11 +35,10 @@ const DragSheet = ({
 }: DragSheetProps) => {
   const [vh, setVh] = useState(() => (typeof window === "undefined" ? 800 : window.innerHeight));
   const [snap, setSnap] = useState<SnapPoint>(initial);
-  const y = useMotionValue(0);
+  const sheetHeight = Math.max(Math.min(vh * snapFractions.expanded, vh - bottomOffset - 84), 240);
+  const offsetFor = (s: SnapPoint) => Math.max(0, sheetHeight - vh * snapFractions[s]);
+  const y = useMotionValue(offsetFor(initial));
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  const sheetHeight = Math.max(vh * snapFractions.expanded, 240);
-  const offsetFor = (s: SnapPoint) => sheetHeight - vh * snapFractions[s];
 
   useEffect(() => {
     const onResize = () => setVh(window.innerHeight);
@@ -86,7 +85,7 @@ const DragSheet = ({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, y: sheetHeight }}
       transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-      className={`absolute inset-x-0 z-30 flex flex-col rounded-t-[28px] border-t border-border/60 bg-background/98 backdrop-blur-xl shadow-lg touch-none ${className}`}
+      className={`absolute inset-x-0 z-30 flex flex-col rounded-t-[28px] border-t border-primary/20 bg-background/[0.97] backdrop-blur-xl shadow-elevated touch-none ${className}`}
     >
       <button
         onClick={cycle}
