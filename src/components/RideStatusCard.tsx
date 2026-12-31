@@ -196,29 +196,20 @@ const RideStatusCard = ({ status, onAdvance, onComplete, onCancel, driver, etaMi
           </div>
 
           {isInProgress ? (
-            <button
-              onClick={onComplete}
-              className="press btn-glow w-full rounded-2xl bg-gradient-to-r from-primary to-primary-glow py-4 font-display text-sm uppercase tracking-wider text-primary-foreground"
-            >
-              Finalizar Corrida
-            </button>
-          ) : (
-            <div className="flex gap-2">
-              {onCancel && (
-                <button
-                  onClick={onCancel}
-                  className="press flex items-center justify-center gap-1 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3.5 font-display text-xs uppercase tracking-wider text-destructive hover:bg-destructive/20"
-                >
-                  <X size={14} /> Cancelar
-                </button>
-              )}
-              <button
-                onClick={onAdvance}
-                className="press flex-1 rounded-2xl border border-border py-3.5 font-display text-xs uppercase tracking-wider text-muted-foreground hover:bg-surface-hover"
-              >
-                Simular Próximo Estado →
-              </button>
+            <div className="flex items-center justify-center gap-2 rounded-2xl border border-primary/30 bg-primary/10 py-3.5 text-xs font-medium text-primary">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
+              Corrida em andamento · Acompanhe no mapa
             </div>
+          ) : (
+            onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="press flex w-full items-center justify-center gap-1.5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3.5 font-display text-xs uppercase tracking-wider text-destructive hover:bg-destructive/20"
+              >
+                <X size={14} /> Cancelar Corrida
+              </button>
+            )
           )}
         </div>
       </div>

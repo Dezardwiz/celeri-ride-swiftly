@@ -143,6 +143,36 @@ const Index = () => {
     }
   }, [gpsFailed, manualOrigin, screen]);
 
+  // Sync passenger UI screen with real-time ride status from Supabase
+  useEffect(() => {
+    const r = ride.currentRide;
+    if (!r) return;
+    if (r.destination_address && !destination) setDestination(r.destination_address);
+    if (r.destination_lat != null && r.destination_lng != null && !dropoffCoords) {
+      setDropoffCoords({ lat: Number(r.destination_lat), lng: Number(r.destination_lng) });
+    }
+    const statusMap: Record<string, AppScreen> = {
+      REQUESTED: "searching",
+      ACCEPTED: "accepted",
+      ARRIVING: "arriving",
+      ARRIVED: "arrived",
+      IN_PROGRESS: "in_progress",
+      COMPLETED: "complete",
+    };
+    if (r.status === "CANCELED") {
+      toast.info("Corrida cancelada");
+      setScreen("home");
+      setDestination("");
+      setDropoffCoords(null);
+      ride.resetRide();
+      return;
+    }
+    const mapped = statusMap[r.status];
+    if (mapped && mapped !== screen) {
+      setScreen(mapped);
+    }
+  }, [ride.currentRide?.status, ride.currentRide?.id]);
+
   const handleDriverFound = useCallback(() => setScreen("accepted"), []);
 
   const handleAdvanceStatus = useCallback(() => {

@@ -27,30 +27,32 @@ const RouteLoader = () => (
 const queryClient = new QueryClient();
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user, loading } = useAuth();
+  const { user, role, loading } = useAuth();
   if (loading) return <RouteLoader />;
   if (!user) return <Navigate to="/auth" replace />;
+  if (role === "driver") return <Navigate to="/driver" replace />;
   return <>{children}</>;
 };
 
 const DriverProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user, loading } = useAuth();
+  const { user, role, loading } = useAuth();
   if (loading) return <RouteLoader />;
   if (!user) return <Navigate to="/driver/auth" replace />;
+  if (role === "passenger") return <Navigate to="/" replace />;
   return <>{children}</>;
 };
 
 const AuthRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user, loading } = useAuth();
-  if (loading) return null;
-  if (user) return <Navigate to="/" replace />;
+  const { user, role, loading } = useAuth();
+  if (loading) return <RouteLoader />;
+  if (user) return <Navigate to={role === "driver" ? "/driver" : "/"} replace />;
   return <>{children}</>;
 };
 
 const DriverAuthRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user, loading } = useAuth();
-  if (loading) return null;
-  if (user) return <Navigate to="/driver" replace />;
+  const { user, role, loading } = useAuth();
+  if (loading) return <RouteLoader />;
+  if (user) return <Navigate to={role === "passenger" ? "/" : "/driver"} replace />;
   return <>{children}</>;
 };
 

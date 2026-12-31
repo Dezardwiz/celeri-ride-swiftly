@@ -25,11 +25,10 @@ const SearchingDriver = ({ onFound, onCancel }: SearchingDriverProps) => {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
-    const t = setTimeout(onFound, 3000);
     const a = setInterval(() => setTip((i) => (i + 1) % TIPS.length), 3500);
-    const b = setInterval(() => setStep((i) => Math.min(i + 1, STEPS.length - 1)), 1100);
-    return () => { clearTimeout(t); clearInterval(a); clearInterval(b); };
-  }, [onFound]);
+    const b = setInterval(() => setStep((i) => Math.min(i + 1, STEPS.length - 1)), 2200);
+    return () => { clearInterval(a); clearInterval(b); };
+  }, []);
 
   return (
     <>

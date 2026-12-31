@@ -80,6 +80,22 @@ export function useRide() {
   const [loading, setLoading] = useState(false);
   const channelRef = useRef<any>(null);
 
+  // Restore any active ride for the passenger on mount (Uber/99-style persistence)
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("rides")
+      .select("*")
+      .eq("passenger_id", user.id)
+      .in("status", ["REQUESTED", "ACCEPTED", "ARRIVING", "ARRIVED", "IN_PROGRESS"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) setCurrentRide(data);
+      });
+  }, [user?.id]);
+
   // Subscribe to changes on the current ride so we get driver_id, status, etc. in realtime.
   useEffect(() => {
     if (!currentRide?.id) return;

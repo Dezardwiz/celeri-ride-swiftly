@@ -24,8 +24,25 @@ const Auth = () => {
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) toast.error(error.message);else
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      toast.error(error.message);
+      setLoading(false);
+      return;
+    }
+    if (data.user) {
+      const [{ data: isAdmin }, { data: isDriverRole }, { data: driverRow }] = await Promise.all([
+        supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" }),
+        supabase.rpc("has_role", { _user_id: data.user.id, _role: "driver" }),
+        supabase.from("drivers").select("id").eq("user_id", data.user.id).maybeSingle(),
+      ]);
+      if (!isAdmin && (isDriverRole || driverRow)) {
+        await supabase.auth.signOut();
+        toast.error("Esta conta é de mototaxista. Entre pela área do mototaxista.");
+        setLoading(false);
+        return;
+      }
+    }
     toast.success("Login realizado!");
     setLoading(false);
   };

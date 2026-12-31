@@ -43,13 +43,27 @@ const DriverAuth = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       toast.error(error.message);
-    } else {
-      toast.success("Login realizado!");
-      navigate("/driver");
+      setLoading(false);
+      return;
     }
+    if (data.user) {
+      const [{ data: isAdmin }, { data: isDriverRole }, { data: driverRow }] = await Promise.all([
+        supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" }),
+        supabase.rpc("has_role", { _user_id: data.user.id, _role: "driver" }),
+        supabase.from("drivers").select("id").eq("user_id", data.user.id).maybeSingle(),
+      ]);
+      if (!isAdmin && !isDriverRole && !driverRow) {
+        await supabase.auth.signOut();
+        toast.error("Esta conta é de passageiro. Entre pela área do passageiro.");
+        setLoading(false);
+        return;
+      }
+    }
+    toast.success("Login realizado!");
+    navigate("/driver");
     setLoading(false);
   };
 

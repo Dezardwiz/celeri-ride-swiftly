@@ -246,37 +246,6 @@ const MapView = ({
     }
   }, [searching, pickupLocation.lat, pickupLocation.lng]);
 
-  // Ambient nearby motos on home screen (Uber/99-style living map)
-  const ambientMarkersRef = useRef<L.Marker[]>([]);
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    ambientMarkersRef.current.forEach((m) => map.removeLayer(m));
-    ambientMarkersRef.current = [];
-
-    if (!showRoute && !driverLocation) {
-      const offsets = [
-        { dLat: 0.0028, dLng: 0.0032, heading: 40 },
-        { dLat: -0.0022, dLng: 0.0041, heading: 145 },
-        { dLat: 0.0036, dLng: -0.0029, heading: 230 },
-        { dLat: -0.0031, dLng: -0.0025, heading: 310 },
-      ];
-      ambientMarkersRef.current = offsets.map(({ dLat, dLng, heading }) =>
-        L.marker([pickupLocation.lat + dLat, pickupLocation.lng + dLng], {
-          icon: driverIcon(heading),
-          interactive: false,
-          opacity: 0.82,
-        }).addTo(map)
-      );
-    }
-
-    return () => {
-      ambientMarkersRef.current.forEach((m) => map.removeLayer(m));
-      ambientMarkersRef.current = [];
-    };
-  }, [showRoute, driverLocation, pickupLocation.lat, pickupLocation.lng]);
-
   return (
     <div className="absolute inset-0 z-0 overflow-hidden bg-background">
       {/* Sleek dark urban grid + gold radial glow fallback while tiles load */}
