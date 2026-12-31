@@ -128,7 +128,7 @@ const DriverAuth = () => {
     <div className="flex min-h-dvh flex-col items-center justify-center bg-background bg-gradient-glow px-6 py-10 pt-safe pb-safe">
       {/* Logo */}
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex flex-col items-center">
-        <img src={geleriLogo} alt="Celeri" className="h-20 w-20 rounded-2xl shadow-glow ring-1 ring-primary/30" />
+        <img src={geleriLogo} alt="Celeri" className="h-20 w-20 rounded-2xl shadow-glow" />
         <h1 className="mt-3 font-display text-3xl font-bold uppercase tracking-widest text-foreground">CELERI</h1>
         <div className="mt-2 flex items-center justify-center gap-2">
           <Bike className="h-5 w-5 text-primary" />

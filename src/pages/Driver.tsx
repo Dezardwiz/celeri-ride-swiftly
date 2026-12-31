@@ -78,7 +78,7 @@ const Driver = () => {
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl">
         <div className="flex items-center gap-2">
-          <img src={geleriLogo} alt="Celeri" className="h-8 w-8 rounded-lg ring-1 ring-primary/20" />
+          <img src={geleriLogo} alt="Celeri" className="h-8 w-8 rounded-lg" />
           <h1 className="font-display text-xl font-bold uppercase tracking-widest text-foreground">
             CELERI <span className="text-sm font-normal tracking-wide text-primary">moto</span>
           </h1>

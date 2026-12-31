@@ -26,7 +26,7 @@ const HomeHeader = ({ hasNotifications = false, onMenu, onNotifications }: HomeH
       </button>
 
       <div className="pointer-events-none flex select-none items-center gap-2">
-        <img src={geleriLogo} alt="Celeri" className="h-9 w-9 rounded-lg ring-1 ring-primary/20" />
+        <img src={geleriLogo} alt="Celeri" className="h-9 w-9 rounded-lg" />
         <div className="flex flex-col leading-none">
           <span className="font-display text-2xl font-bold uppercase tracking-widest text-foreground">CELERI</span>
           <span className="mt-0.5 text-[10px] tracking-wide text-primary">Seu destino, sem demora.</span>

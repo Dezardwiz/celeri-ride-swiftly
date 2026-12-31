@@ -21,7 +21,7 @@ const SplashScreen = ({ visible }: SplashScreenProps) => (
           initial={{ scale: 0.88, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-          className="h-24 w-24 rounded-3xl shadow-glow ring-1 ring-primary/30"
+          className="h-24 w-24 rounded-3xl shadow-glow"
         />
         <motion.h1
           initial={{ opacity: 0, y: 8 }}

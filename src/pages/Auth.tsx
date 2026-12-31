@@ -98,7 +98,7 @@ const Auth = () => {
         animate={{ opacity: 1, y: 0 }}
         className="mb-10 flex flex-col items-center">
         
-        <img src={geleriLogo} alt="Celeri" className="h-20 w-20 rounded-2xl shadow-glow ring-1 ring-primary/30" />
+        <img src={geleriLogo} alt="Celeri" className="h-20 w-20 rounded-2xl shadow-glow" />
         <h1 className="mt-3 font-display text-3xl font-bold uppercase tracking-widest text-foreground">
           CELERI
         </h1>
