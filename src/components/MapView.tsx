@@ -14,7 +14,7 @@ interface MapViewProps {
   onPickupDrag?: (pos: { lat: number; lng: number }) => void;
 }
 
-const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+const TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 
 const makeIcon = (html: string, size: number) =>
   L.divIcon({ className: "", html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
