@@ -23,6 +23,7 @@ export type Database = {
           passenger_fee_after_arrived: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           driver_fee_after_accept?: number
           free_window_seconds?: number
@@ -54,6 +55,7 @@ export type Database = {
           seconds_since_accept: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           canceled_by: string
           created_at?: string
@@ -96,6 +98,7 @@ export type Database = {
           percentage: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -121,6 +124,7 @@ export type Database = {
           ride_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           coupon_id: string
           created_at?: string
@@ -172,6 +176,7 @@ export type Database = {
           valid_from: string
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -221,6 +226,7 @@ export type Database = {
           type: Database["public"]["Enums"]["driver_document_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           driver_id: string
@@ -270,6 +276,7 @@ export type Database = {
           status: Database["public"]["Enums"]["payout_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           commission_amount?: number
@@ -338,6 +345,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_payment_methods?: string[]
           created_at?: string
@@ -394,6 +402,7 @@ export type Database = {
           status: Database["public"]["Enums"]["payment_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -437,6 +446,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -476,6 +486,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -506,6 +517,7 @@ export type Database = {
           tags: string[]
           to_user_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -548,6 +560,7 @@ export type Database = {
           sender_id: string
           sender_role: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -602,6 +615,7 @@ export type Database = {
           status: Database["public"]["Enums"]["ride_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           canceled_at?: string | null
@@ -697,6 +711,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           category?: string
@@ -730,6 +745,7 @@ export type Database = {
           searched_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           id?: string
@@ -760,6 +776,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -796,6 +813,7 @@ export type Database = {
           multiplier: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_of_week?: number | null
@@ -832,6 +850,7 @@ export type Database = {
           per_minute: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           base_fare?: number
           cancellation_fee?: number
@@ -862,6 +881,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -884,6 +904,7 @@ export type Database = {
           type: Database["public"]["Enums"]["wallet_transaction_type"]
           wallet_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -920,6 +941,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           created_at?: string
@@ -949,8 +971,11 @@ export type Database = {
         Returns: Json
       }
       decline_offered_ride: { Args: { _ride_id: string }; Returns: Json }
-      generate_referral_code: { Args: never; Returns: string }
-      get_active_surge: { Args: never; Returns: Json }
+      generate_referral_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_active_surge: { Args: Record<PropertyKey, never>; Returns: Json }
       get_shared_ride: { Args: { _ride_id: string }; Returns: Json }
       has_role: {
         Args: {
