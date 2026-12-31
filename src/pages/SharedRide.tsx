@@ -58,7 +58,7 @@ const SharedRide = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex min-h-dvh items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
@@ -66,7 +66,7 @@ const SharedRide = () => {
 
   if (notFound || !data) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-6 text-center">
+      <div className="flex min-h-dvh items-center justify-center bg-background p-6 text-center">
         <div>
           <p className="font-display text-lg">Link inválido</p>
           <p className="text-sm text-muted-foreground mt-2">Esta corrida não está disponível.</p>
@@ -78,7 +78,7 @@ const SharedRide = () => {
   const isClosed = data.closed || ["COMPLETED", "CANCELED"].includes(data.status);
 
   return (
-    <div className="relative min-h-screen w-full bg-background">
+    <div className="relative min-h-dvh w-full bg-background">
       <div className="relative h-[60vh] w-full">
         <MapView
           showRoute={!isClosed}

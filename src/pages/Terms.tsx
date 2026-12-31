@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 
 export default function Terms() {
   return (
-    <div className="min-h-screen bg-background px-6 py-10">
+    <div className="min-h-dvh bg-background px-6 py-10">
       <div className="mx-auto max-w-2xl space-y-6">
         <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Voltar

@@ -83,7 +83,7 @@ const DriverOnboarding = () => {
 
   if (loadingDriver || loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
+      <div className="flex h-dvh items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
@@ -91,7 +91,7 @@ const DriverOnboarding = () => {
 
   if (!driverId) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background p-6 text-center">
+      <div className="flex h-dvh items-center justify-center bg-background p-6 text-center">
         <div className="space-y-3">
           <p className="text-muted-foreground">Cadastro de mototaxista não encontrado.</p>
           <Button onClick={() => navigate("/driver/auth")}>Voltar ao cadastro</Button>
@@ -101,7 +101,7 @@ const DriverOnboarding = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-12">
+    <div className="min-h-dvh bg-background pb-12">
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

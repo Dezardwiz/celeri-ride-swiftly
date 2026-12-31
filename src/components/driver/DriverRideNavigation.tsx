@@ -34,8 +34,8 @@ const dropoffIcon = makeIcon(
   18
 );
 const driverIcon = makeIcon(
-  `<div style="width:36px;height:36px;background:#0B0F14;border:2px solid #2F6BFF;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(47,107,255,0.5);">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F6BFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+  `<div style="width:36px;height:36px;background:#0a0a0a;border:2px solid #ffc405;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(255,196,5,0.45);">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffc405" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
   </div>`,
   36
 );
@@ -43,8 +43,8 @@ const driverIcon = makeIcon(
 const STATUS_LABELS: Record<string, { label: string; action: string; color: string }> = {
   ACCEPTED: { label: "Indo até o passageiro", action: "Cheguei no local", color: "bg-primary" },
   ARRIVING: { label: "A caminho do passageiro", action: "Cheguei no local", color: "bg-primary" },
-  ARRIVED: { label: "Aguardando passageiro", action: "Iniciar corrida", color: "bg-emerald-500" },
-  IN_PROGRESS: { label: "Corrida em andamento", action: "Finalizar corrida", color: "bg-emerald-500" },
+  ARRIVED: { label: "Aguardando passageiro", action: "Iniciar corrida", color: "bg-success" },
+  IN_PROGRESS: { label: "Corrida em andamento", action: "Finalizar corrida", color: "bg-success" },
 };
 
 const DriverRideNavigation = ({ ride, onAdvance, onComplete, onCancel }: Props) => {
@@ -113,7 +113,7 @@ const DriverRideNavigation = ({ ride, onAdvance, onComplete, onCancel }: Props) 
     // Fetch real route from driver to target
     if (routeRef.current) map.removeLayer(routeRef.current);
 
-    const routeColor = isGoingToPickup ? "#2F6BFF" : "#22c55e";
+    const routeColor = isGoingToPickup ? "#ffc405" : "#22c55e";
 
     fetchRoute(driverPos, target).then((result) => {
       if (!mapRef.current) return;
