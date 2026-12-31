@@ -18,6 +18,8 @@ interface RideConfirmCardProps {
   onCancel: () => void;
   surgeMultiplier?: number;
   surgeLabel?: string | null;
+  availableDrivers?: number;
+  availabilityLoaded?: boolean;
 }
 
 const RideConfirmCard = ({
@@ -31,6 +33,8 @@ const RideConfirmCard = ({
   onCancel,
   surgeMultiplier = 1,
   surgeLabel,
+  availableDrivers = 0,
+  availabilityLoaded = false,
 }: RideConfirmCardProps) => {
   const [couponCode, setCouponCode] = useState("");
   const [couponOpen, setCouponOpen] = useState(false);
@@ -134,6 +138,24 @@ const RideConfirmCard = ({
             <span className="font-display text-lg font-bold text-primary">{priceStr}</span>
           </div>
         </div>
+
+        {availabilityLoaded && (
+          availableDrivers > 0 ? (
+            <div className="flex items-center gap-2 rounded-xl border border-success/30 bg-success/10 px-3 py-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-success" />
+              <span className="text-xs text-foreground">
+                <strong>{availableDrivers}</strong> {availableDrivers === 1 ? "mototaxista online" : "mototaxistas online"} perto de você
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2">
+              <span className="h-2 w-2 rounded-full bg-warning" />
+              <span className="text-xs text-foreground">
+                Alta demanda ou poucos mototaxistas online agora — a busca pode levar um pouco mais.
+              </span>
+            </div>
+          )
+        )}
 
         {hasSurge && (
           <div className="flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2">

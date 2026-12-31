@@ -35,10 +35,17 @@ export interface SurgeInfo {
   label: string | null;
   pending: number;
   available: number;
+  loaded: boolean;
 }
 
 export function useActiveSurge() {
-  const [surge, setSurge] = useState<SurgeInfo>({ multiplier: 1, label: null, pending: 0, available: 0 });
+  const [surge, setSurge] = useState<SurgeInfo>({
+    multiplier: 1,
+    label: null,
+    pending: 0,
+    available: 0,
+    loaded: false,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -51,10 +58,11 @@ export function useActiveSurge() {
         label: d.label ?? null,
         pending: Number(d.pending) || 0,
         available: Number(d.available) || 0,
+        loaded: true,
       });
     };
     fetchSurge();
-    const i = setInterval(fetchSurge, 60_000);
+    const i = setInterval(fetchSurge, 20_000);
     return () => { cancelled = true; clearInterval(i); };
   }, []);
 
@@ -257,6 +265,21 @@ export function useRide() {
     if (error) console.error("saveRating", error);
   };
 
+  const retryMatching = async () => {
+    if (!currentRide) return;
+    await supabase.rpc("offer_ride_to_next_driver", { _ride_id: currentRide.id });
+    supabase.functions.invoke("send-push", {
+      body: {
+        ride_id: currentRide.id,
+        origin_lat: currentRide.origin_lat,
+        origin_lng: currentRide.origin_lng,
+        origin_address: currentRide.origin_address,
+        destination_address: currentRide.destination_address,
+        estimated_price: currentRide.estimated_price,
+      },
+    }).catch(console.error);
+  };
+
   const resetRide = () => setCurrentRide(null);
 
   return {
@@ -267,6 +290,7 @@ export function useRide() {
     cancelRide,
     savePayment,
     saveRating,
+    retryMatching,
     resetRide,
   };
 }

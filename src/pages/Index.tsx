@@ -362,9 +362,28 @@ const Index = () => {
             onCancel={handleReset}
             surgeMultiplier={surge.multiplier}
             surgeLabel={surge.label}
+            availableDrivers={surge.available}
+            availabilityLoaded={surge.loaded}
           />
         )}
-        {screen === "searching" && <SearchingDriver key="searching" onFound={handleDriverFound} onCancel={requestCancel} />}
+        {screen === "searching" && (
+          <SearchingDriver
+            key="searching"
+            onCancel={requestCancel}
+            availableDrivers={surge.available}
+            availabilityLoaded={surge.loaded}
+            createdAt={ride.currentRide?.created_at}
+            onRetry={async () => {
+              await ride.retryMatching();
+              toast.info("Chamando mototaxistas próximos novamente...");
+            }}
+            onTimeoutCancel={async () => {
+              await ride.cancelRide();
+              toast.info("Busca encerrada sem taxa.");
+              handleReset();
+            }}
+          />
+        )}
         {(screen === "accepted" || screen === "arriving" || screen === "arrived" || screen === "in_progress") && (
           <RideStatusCard
             key="ride-status"
