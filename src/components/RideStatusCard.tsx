@@ -77,7 +77,7 @@ const RideStatusCard = ({ status, onAdvance, onComplete, onCancel, driver, etaMi
       animate={{ y: 0, opacity: 1 }}
       exit={{ y: 100, opacity: 0 }}
       transition={{ type: "spring", damping: 25, stiffness: 300 }}
-      className="absolute bottom-20 left-0 right-0 z-40 px-4"
+      className="absolute bottom-4 left-0 right-0 z-40 px-4 pb-safe"
     >
       <div className="mb-2 flex justify-end">
         <SosButton rideId={rideId} role="passenger" />
@@ -171,7 +171,19 @@ const RideStatusCard = ({ status, onAdvance, onComplete, onCancel, driver, etaMi
                 <span className="text-[11px] text-muted-foreground">Chat</span>
               </button>
             )}
-            <button className="flex flex-col items-center gap-1" aria-label="Ligar">
+            <button
+              type="button"
+              onClick={() => {
+                const phone = (driver as { phone?: string | null } | null | undefined)?.phone;
+                if (phone) {
+                  window.location.href = `tel:${phone}`;
+                } else {
+                  toast.info("Telefone indisponível — use o Chat para falar com o mototaxista");
+                }
+              }}
+              className="flex flex-col items-center gap-1"
+              aria-label="Ligar"
+            >
               <span className="icon-btn"><Phone size={18} /></span>
               <span className="text-[11px] text-muted-foreground">Ligar</span>
             </button>

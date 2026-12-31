@@ -43,7 +43,7 @@ const RideConfirmCard = ({
   const finalPrice = Math.max(0, estimatedPrice - (appliedCoupon?.discount ?? 0));
   const priceStr = `R$ ${finalPrice.toFixed(2).replace(".", ",")}`;
   const timeStr = `${estimatedTime} min`;
-  const distStr = `${estimatedDistance.toFixed(1)} km`;
+  const distStr = `${estimatedDistance.toFixed(1).replace(".", ",")} km`;
   const hasSurge = surgeMultiplier > 1.01;
 
   const validateCoupon = async () => {
@@ -63,13 +63,13 @@ const RideConfirmCard = ({
         reason === "fully_used" ? "Cupom esgotado" :
         reason === "already_used" ? "Você já usou este cupom" :
         reason === "not_first_ride" ? "Cupom válido apenas na primeira corrida" :
-        reason === "below_minimum" ? `Valor mínimo de R$ ${res.min?.toFixed(2) ?? ""}` :
+        reason === "below_minimum" ? `Valor mínimo de R$ ${res.min?.toFixed(2).replace(".", ",") ?? ""}` :
         "Não foi possível aplicar o cupom";
       toast.error(msg);
       return;
     }
     setAppliedCoupon({ code: res.code, discount: Number(res.discount) });
-    toast.success(`Cupom aplicado: -R$ ${Number(res.discount).toFixed(2)}`);
+    toast.success(`Cupom aplicado: -R$ ${Number(res.discount).toFixed(2).replace(".", ",")}`);
     setCouponOpen(false);
   };
 
@@ -86,9 +86,9 @@ const RideConfirmCard = ({
       animate={{ y: 0, opacity: 1 }}
       exit={{ y: 100, opacity: 0 }}
       transition={{ type: "spring", damping: 25, stiffness: 300 }}
-      className="absolute bottom-20 left-0 right-0 z-40 px-4"
+      className="absolute bottom-4 left-0 right-0 z-40 px-4 pb-safe"
     >
-      <div className="max-h-[70vh] overflow-y-auto rounded-2xl border border-border bg-card p-4 space-y-4 shadow-2xl">
+      <div className="sheet-premium max-h-[75dvh] overflow-y-auto p-4 space-y-4">
         {/* Route origin → destination */}
         <div className="flex gap-3">
           <div className="flex flex-col items-center pt-1">

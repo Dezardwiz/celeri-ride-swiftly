@@ -55,7 +55,7 @@ const RideComplete = ({ price, distanceKm, durationMin, onSubmit, onClose }: Rid
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
         transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        className="w-full max-w-md rounded-t-xl border border-border bg-card p-6 space-y-5"
+        className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl border-t border-primary/20 bg-card p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5 shadow-2xl"
       >
         {submitted ? (
           <motion.div
@@ -71,15 +71,18 @@ const RideComplete = ({ price, distanceKm, durationMin, onSubmit, onClose }: Rid
           </motion.div>
         ) : (
           <>
+            <div className="mx-auto -mt-2 h-1 w-10 rounded-full bg-muted-foreground/30" />
             <div className="flex items-center justify-between">
               <h3 className="font-display text-lg uppercase tracking-wider text-foreground">Corrida Finalizada</h3>
-              <button onClick={onClose} className="text-muted-foreground p-1"><X size={18} /></button>
+              <button type="button" onClick={onClose} aria-label="Fechar" className="press rounded-full p-1.5 text-muted-foreground hover:bg-surface-hover hover:text-foreground">
+                <X size={18} />
+              </button>
             </div>
 
-            <div className="rounded-md bg-input p-4 space-y-2">
+            <div className="rounded-2xl border border-border/60 bg-input p-4 space-y-2">
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Distância</span>
-                <span className="text-sm text-foreground">{distanceKm.toFixed(1)} km</span>
+                <span className="text-sm text-foreground">{distanceKm.toFixed(1).replace(".", ",")} km</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Duração</span>
@@ -87,7 +90,7 @@ const RideComplete = ({ price, distanceKm, durationMin, onSubmit, onClose }: Rid
               </div>
               <div className="flex justify-between border-t border-border pt-2">
                 <span className="text-sm font-medium text-foreground">Total</span>
-                <span className="font-display text-xl tracking-tight text-foreground">{priceStr}</span>
+                <span className="font-display text-xl tracking-tight text-primary">{priceStr}</span>
               </div>
             </div>
 
@@ -97,11 +100,12 @@ const RideComplete = ({ price, distanceKm, durationMin, onSubmit, onClose }: Rid
                 {payments.map((p) => (
                   <button
                     key={p.id}
+                    type="button"
                     onClick={() => setPaymentMethod(p.id)}
-                    className={`flex flex-1 flex-col items-center gap-1 rounded-md border py-3 transition-colors ${
+                    className={`press flex flex-1 flex-col items-center gap-1 rounded-xl border py-3 transition-colors ${
                       paymentMethod === p.id
                         ? "border-primary bg-primary/10 text-primary"
-                        : "border-border text-muted-foreground hover:bg-accent"
+                        : "border-border text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                     }`}
                   >
                     <p.icon size={16} />
@@ -112,12 +116,12 @@ const RideComplete = ({ price, distanceKm, durationMin, onSubmit, onClose }: Rid
 
               {/* Wallet balance indicator */}
               {paymentMethod === "wallet" && (
-                <div className={`flex items-center justify-between rounded-md px-3 py-2 text-xs ${
-                  insufficientBalance ? "bg-destructive/10 text-destructive" : "bg-primary/5 text-primary"
+                <div className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs ${
+                  insufficientBalance ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"
                 }`}>
                   <span className="flex items-center gap-1">
                     <Wallet size={12} />
-                    Saldo: R$ {balance.toFixed(2)}
+                    Saldo: R$ {balance.toFixed(2).replace(".", ",")}
                   </span>
                   {insufficientBalance && (
                     <span className="font-medium">Saldo insuficiente</span>
@@ -130,7 +134,13 @@ const RideComplete = ({ price, distanceKm, durationMin, onSubmit, onClose }: Rid
               <span className="font-display text-xs uppercase tracking-wider text-muted-foreground">Avalie o mototaxista</span>
               <div className="flex justify-center gap-2">
                 {[1, 2, 3, 4, 5].map((star) => (
-                  <button key={star} onClick={() => setRating(star)} className="p-1">
+                  <button
+                    key={star}
+                    type="button"
+                    aria-label={`Avaliar com ${star} ${star === 1 ? "estrela" : "estrelas"}`}
+                    onClick={() => setRating(star)}
+                    className="press p-1"
+                  >
                     <Star
                       size={28}
                       className={`transition-colors ${star <= rating ? "text-warning fill-warning" : "text-muted-foreground"}`}
@@ -144,8 +154,9 @@ const RideComplete = ({ price, distanceKm, durationMin, onSubmit, onClose }: Rid
                     {tagOptions.map((t) => (
                       <button
                         key={t}
+                        type="button"
                         onClick={() => toggleTag(t)}
-                        className={`rounded-full border px-3 py-1 text-xs transition-colors ${tags.includes(t) ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}
+                        className={`press rounded-full border px-3 py-1 text-xs transition-colors ${tags.includes(t) ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}
                       >
                         {t}
                       </button>
@@ -156,18 +167,19 @@ const RideComplete = ({ price, distanceKm, durationMin, onSubmit, onClose }: Rid
                     onChange={(e) => setComment(e.target.value.slice(0, 300))}
                     placeholder="Comentário (opcional)"
                     rows={2}
-                    className="w-full resize-none rounded-md border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
+                    className="w-full resize-none rounded-xl border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
               )}
             </div>
 
             <button
+              type="button"
               onClick={handleSubmit}
               disabled={rating === 0 || insufficientBalance}
-              className="w-full rounded-md bg-primary py-3 font-display text-sm uppercase tracking-wider text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-40"
+              className="press w-full rounded-xl bg-primary py-3.5 font-display text-sm font-bold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-40"
             >
-              Confirmar Pagamento
+              {rating === 0 ? "Selecione uma avaliação" : insufficientBalance ? "Saldo insuficiente na carteira" : "Confirmar Pagamento"}
             </button>
           </>
         )}

@@ -51,9 +51,9 @@ const SearchingDriver = ({ onFound, onCancel }: SearchingDriverProps) => {
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 100, opacity: 0 }}
-        className="absolute bottom-20 left-0 right-0 z-40 px-4"
+        className="absolute bottom-4 left-0 right-0 z-40 px-4 pb-safe"
       >
-        <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-2xl">
+        <div className="sheet-premium p-5 space-y-4">
           <div>
             <h3 className="font-display text-lg font-bold uppercase tracking-wider text-foreground">
               Procurando mototaxista
