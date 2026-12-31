@@ -249,6 +249,16 @@ const Index = () => {
             onMenu={() => setActiveTab("profile")}
             onNotifications={() => toast.info("Sem notificações novas")}
           />
+          {gpsFailed && !manualOrigin && (
+            <button
+              type="button"
+              onClick={() => setScreen("search")}
+              className="press absolute left-1/2 top-[calc(4.25rem+env(safe-area-inset-top))] z-30 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-primary/35 bg-card/90 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-elegant backdrop-blur-md transition-colors hover:border-primary/60"
+            >
+              <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
+              <span>Montes Claros · Toque para definir embarque</span>
+            </button>
+          )}
           <MapHomeOverlay
             onPromos={() => toast.info("Use o cupom BEMVINDO20 na sua primeira corrida!")}
             onRecenter={() => {

@@ -14,7 +14,7 @@ interface MapViewProps {
   onPickupDrag?: (pos: { lat: number; lng: number }) => void;
 }
 
-const TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
 
 const makeIcon = (html: string, size: number) =>
   L.divIcon({ className: "", html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
@@ -246,7 +246,54 @@ const MapView = ({
     }
   }, [searching, pickupLocation.lat, pickupLocation.lng]);
 
-  return <div ref={containerRef} className="absolute inset-0 z-0" />;
+  // Ambient nearby motos on home screen (Uber/99-style living map)
+  const ambientMarkersRef = useRef<L.Marker[]>([]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    ambientMarkersRef.current.forEach((m) => map.removeLayer(m));
+    ambientMarkersRef.current = [];
+
+    if (!showRoute && !driverLocation) {
+      const offsets = [
+        { dLat: 0.0028, dLng: 0.0032, heading: 40 },
+        { dLat: -0.0022, dLng: 0.0041, heading: 145 },
+        { dLat: 0.0036, dLng: -0.0029, heading: 230 },
+        { dLat: -0.0031, dLng: -0.0025, heading: 310 },
+      ];
+      ambientMarkersRef.current = offsets.map(({ dLat, dLng, heading }) =>
+        L.marker([pickupLocation.lat + dLat, pickupLocation.lng + dLng], {
+          icon: driverIcon(heading),
+          interactive: false,
+          opacity: 0.82,
+        }).addTo(map)
+      );
+    }
+
+    return () => {
+      ambientMarkersRef.current.forEach((m) => map.removeLayer(m));
+      ambientMarkersRef.current = [];
+    };
+  }, [showRoute, driverLocation, pickupLocation.lat, pickupLocation.lng]);
+
+  return (
+    <div className="absolute inset-0 z-0 overflow-hidden bg-background">
+      {/* Sleek dark urban grid + gold radial glow fallback while tiles load */}
+      <div className="map-grid pointer-events-none absolute inset-0 opacity-60" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 34%, hsl(45 100% 51% / 0.14) 0%, transparent 52%)",
+        }}
+      />
+      <div ref={containerRef} className="absolute inset-0 z-10" />
+      {/* Smooth top & bottom vignettes so header and sheet blend seamlessly */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-gradient-to-b from-background/85 via-background/35 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-background/90 via-background/40 to-transparent" />
+    </div>
+  );
 };
 
 export default MapView;

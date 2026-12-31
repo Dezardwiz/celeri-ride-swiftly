@@ -256,12 +256,12 @@
   }
 }
 
-/* Dark theme for OSM map tiles (no API key required) */
+/* Dark theme for native CartoDB Dark Matter map tiles */
 .leaflet-container {
-  background: hsl(var(--background)) !important;
+  background: transparent !important;
 }
 .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9) saturate(0.35);
+  filter: brightness(1.06) contrast(1.05);
 }
 
 @layer components {
