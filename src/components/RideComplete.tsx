@@ -3,8 +3,10 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import { playSound } from "@/lib/notifications";
 import { useWallet } from "@/hooks/useWallet";
+import PixPaymentSheet from "@/components/PixPaymentSheet";
 
 interface RideCompleteProps {
+  rideId?: string | null;
   price: number;
   distanceKm: number;
   durationMin: number;
@@ -12,10 +14,11 @@ interface RideCompleteProps {
   onClose: () => void;
 }
 
-const RideComplete = ({ price, distanceKm, durationMin, onSubmit, onClose }: RideCompleteProps) => {
+const RideComplete = ({ rideId, price, distanceKm, durationMin, onSubmit, onClose }: RideCompleteProps) => {
   const [rating, setRating] = useState(0);
-  const [paymentMethod, setPaymentMethod] = useState<"pix" | "card" | "cash" | "wallet">("wallet");
+  const [paymentMethod, setPaymentMethod] = useState<"pix" | "card" | "cash" | "wallet">("pix");
   const [submitted, setSubmitted] = useState(false);
+  const [pixOpen, setPixOpen] = useState(false);
   const [tags, setTags] = useState<string[]>([]);
   const [comment, setComment] = useState("");
   const tagOptions = rating >= 4
@@ -28,17 +31,25 @@ const RideComplete = ({ price, distanceKm, durationMin, onSubmit, onClose }: Rid
   const insufficientBalance = paymentMethod === "wallet" && balance < price;
 
   const payments = [
-    { id: "wallet" as const, label: "CARTEIRA", icon: Wallet },
     { id: "pix" as const, label: "PIX", icon: QrCode },
+    { id: "wallet" as const, label: "CARTEIRA", icon: Wallet },
     { id: "card" as const, label: "CARTÃO", icon: CreditCard },
     { id: "cash" as const, label: "DINHEIRO", icon: DollarSign },
   ];
 
-  const handleSubmit = () => {
+  const finalizeSubmit = () => {
     onSubmit(paymentMethod, rating, comment.trim() || undefined, tags);
     setSubmitted(true);
     playSound("complete");
     setTimeout(onClose, 1500);
+  };
+
+  const handleSubmit = () => {
+    if (paymentMethod === "pix" && price >= 1) {
+      setPixOpen(true);
+      return;
+    }
+    finalizeSubmit();
   };
 
   const priceStr = `R$ ${price.toFixed(2).replace(".", ",")}`;
@@ -179,11 +190,29 @@ const RideComplete = ({ price, distanceKm, durationMin, onSubmit, onClose }: Rid
               disabled={rating === 0 || insufficientBalance}
               className="press w-full rounded-xl bg-primary py-3.5 font-display text-sm font-bold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-40"
             >
-              {rating === 0 ? "Selecione uma avaliação" : insufficientBalance ? "Saldo insuficiente na carteira" : "Confirmar Pagamento"}
+              {rating === 0
+                ? "Selecione uma avaliação"
+                : insufficientBalance
+                ? "Saldo insuficiente na carteira"
+                : paymentMethod === "pix"
+                ? `Gerar PIX · ${priceStr}`
+                : "Confirmar Pagamento"}
             </button>
           </>
         )}
       </motion.div>
+
+      <PixPaymentSheet
+        open={pixOpen}
+        amount={price}
+        purpose="ride_payment"
+        rideId={rideId}
+        onClose={() => setPixOpen(false)}
+        onPaid={() => {
+          setPixOpen(false);
+          finalizeSubmit();
+        }}
+      />
     </motion.div>
   );
 };

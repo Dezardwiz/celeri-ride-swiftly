@@ -400,6 +400,7 @@ const Index = () => {
         {screen === "complete" && (
           <RideComplete
             key="complete"
+            rideId={ride.currentRide?.id}
             price={price}
             distanceKm={distanceKm}
             durationMin={durationMin}
