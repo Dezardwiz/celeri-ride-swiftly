@@ -1,18 +1,21 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Mail, Phone, ArrowLeft, Loader2 } from "lucide-react";
+import { Mail, Phone, ArrowLeft, Loader2, Eye, EyeOff } from "lucide-react";
 import geleriLogo from "@/assets/geleri-logo.jpeg";
 
 type AuthMode = "choice" | "email-login" | "email-signup" | "phone-login" | "otp-verify" | "forgot-password";
 
 const Auth = () => {
+  const navigate = useNavigate();
   const [mode, setMode] = useState<AuthMode>("choice");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -88,14 +91,14 @@ const Auth = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-background bg-gradient-glow px-6 py-10 pt-safe pb-safe">
       {/* Logo */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         className="mb-10 flex flex-col items-center">
         
-        <img src={geleriLogo} alt="Celeri" className="h-20 w-20 rounded-2xl" />
+        <img src={geleriLogo} alt="Celeri" className="h-20 w-20 rounded-2xl shadow-glow ring-1 ring-primary/30" />
         <h1 className="mt-3 font-display text-3xl font-bold uppercase tracking-widest text-foreground">
           CELERI
         </h1>
@@ -128,15 +131,15 @@ const Auth = () => {
             </Button>
             <p className="pt-4 text-center text-xs text-muted-foreground">
               É mototaxista?{" "}
-              <button onClick={() => window.location.href = "/driver/auth"} className="hover:underline text-primary border-0">
+              <button type="button" onClick={() => navigate("/driver/auth")} className="text-primary hover:underline">
                 Entrar como mototaxista
               </button>
             </p>
             <p className="pt-2 text-center text-[11px] text-muted-foreground">
               Ao continuar, você concorda com nossos{" "}
-              <a href="/termos" className="text-primary hover:underline">Termos</a>{" "}
+              <Link to="/termos" className="text-primary hover:underline">Termos</Link>{" "}
               e{" "}
-              <a href="/privacidade" className="text-primary hover:underline">Política de Privacidade</a>.
+              <Link to="/privacidade" className="text-primary hover:underline">Política de Privacidade</Link>.
             </p>
           </motion.div>
         }
@@ -156,20 +159,31 @@ const Auth = () => {
             <h2 className="font-display text-xl font-semibold text-foreground">Login com Email</h2>
             <Input
             type="email"
+            autoComplete="email"
             placeholder="seu@email.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
             className="h-12" />
           
-            <Input
-            type="password"
-            placeholder="Senha"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={6}
-            className="h-12" />
+            <div className="relative">
+              <Input
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="Senha"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={6}
+              className="h-12 pr-11" />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           
             <Button type="submit" className="w-full h-12" disabled={loading}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Entrar"}
@@ -208,6 +222,7 @@ const Auth = () => {
             <h2 className="font-display text-xl font-semibold text-foreground">Criar Conta</h2>
             <Input
             type="text"
+            autoComplete="name"
             placeholder="Nome completo"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
@@ -216,20 +231,31 @@ const Auth = () => {
           
             <Input
             type="email"
+            autoComplete="email"
             placeholder="seu@email.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
             className="h-12" />
           
-            <Input
-            type="password"
-            placeholder="Senha (mín. 6 caracteres)"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={6}
-            className="h-12" />
+            <div className="relative">
+              <Input
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="Senha (mín. 6 caracteres)"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={6}
+              className="h-12 pr-11" />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           
             <Button type="submit" className="w-full h-12" disabled={loading}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Criar Conta"}
@@ -262,7 +288,9 @@ const Auth = () => {
             <h2 className="font-display text-xl font-semibold text-foreground">Login com Telefone</h2>
             <Input
             type="tel"
-            placeholder="+55 11 99999-9999"
+            autoComplete="tel"
+            inputMode="tel"
+            placeholder="+55 38 99999-9999"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             required
@@ -292,9 +320,11 @@ const Auth = () => {
             </p>
             <Input
             type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
             placeholder="000000"
             value={otp}
-            onChange={(e) => setOtp(e.target.value)}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
             required
             maxLength={6}
             className="h-12 text-center text-2xl tracking-[0.5em]" />
@@ -322,6 +352,7 @@ const Auth = () => {
             </p>
             <Input
               type="email"
+              autoComplete="email"
               placeholder="seu@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

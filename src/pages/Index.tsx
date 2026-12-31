@@ -213,7 +213,7 @@ const Index = () => {
   const isHome = screen === "home" && activeTab === "home";
 
   return (
-    <div className="relative h-screen w-full overflow-hidden bg-background">
+    <div className="relative h-dvh w-full overflow-hidden bg-background">
       <MapView
         showRoute={showRoute}
         searching={isSearching}
@@ -262,8 +262,8 @@ const Index = () => {
           />
         </>
       ) : (
-        <div className="absolute left-4 top-4 z-30 flex items-center gap-2">
-          <img src={geleriLogo} alt="Celeri" className="h-9 w-9 rounded-lg" />
+        <div className="absolute left-4 top-[max(1rem,env(safe-area-inset-top))] z-30 flex items-center gap-2">
+          <img src={geleriLogo} alt="Celeri" className="h-9 w-9 rounded-lg ring-1 ring-primary/20" />
           <h1 className="font-display text-xl font-bold uppercase tracking-widest text-foreground">CELERI</h1>
         </div>
       )}
@@ -273,6 +273,7 @@ const Index = () => {
           <HomeSheet
             key="home-sheet"
             userName={userName}
+            originAddress={manualOrigin?.address ?? (gpsFailed ? "Localização não encontrada" : "Sua localização atual")}
             places={savedPlaces.places}
             history={savedPlaces.history}
             onOpenSearch={() => setScreen("search")}
@@ -355,7 +356,9 @@ const Index = () => {
         {activeTab === "profile" && <ProfileScreen key="profile" onBack={() => setActiveTab("home")} />}
       </AnimatePresence>
 
-      <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
+      {(screen === "home" || activeTab !== "home") && (
+        <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
+      )}
 
       <CancellationDialog
         open={cancelOpen}

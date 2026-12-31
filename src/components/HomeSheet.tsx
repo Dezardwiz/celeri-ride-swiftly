@@ -42,22 +42,25 @@ const DEFAULT_SUGGESTIONS: Suggestion[] = [
     minutes: 4,
     distanceKm: 2.1,
     icon: ShoppingBag,
+    coords: { lat: -16.7279, lng: -43.8736 },
   },
   {
     id: "faculdade",
-    title: "Faculdade",
-    subtitle: "Rua Universitária, 789",
+    title: "Unimontes",
+    subtitle: "Av. Dr. Ruy Braga, s/n - Vila Mauricéia",
     minutes: 6,
     distanceKm: 3.5,
     icon: GraduationCap,
+    coords: { lat: -16.7165, lng: -43.8788 },
   },
   {
     id: "hospital",
     title: "Hospital Aroldo Tourinho",
-    subtitle: "Av. Dr. Cula Mangabeira, 211",
+    subtitle: "Av. João XXIII, 1207 - Edgar Pereira",
     minutes: 7,
     distanceKm: 3.8,
     icon: Cross,
+    coords: { lat: -16.7187, lng: -43.8548 },
   },
 ];
 
@@ -223,14 +226,15 @@ const QuickChip = ({
   onClick: () => void;
 }) => (
   <button
+    type="button"
     onClick={onClick}
-    className="flex items-center gap-2.5 rounded-2xl bg-card/70 px-3 py-2.5 text-left transition-colors hover:bg-surface-hover"
+    className="press flex flex-col items-start gap-2 rounded-2xl border border-border/50 bg-card/70 p-3 text-left transition-colors hover:border-primary/30 hover:bg-surface-hover"
   >
-    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-      <Icon size={16} />
+    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">
+      <Icon size={15} />
     </span>
-    <div className="min-w-0 flex-1">
-      <p className="truncate text-sm font-medium text-foreground">{label}</p>
+    <div className="w-full min-w-0">
+      <p className="truncate text-xs font-semibold text-foreground">{label}</p>
       <p className="truncate text-[11px] text-muted-foreground">{value}</p>
     </div>
   </button>
