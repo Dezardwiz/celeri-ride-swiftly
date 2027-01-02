@@ -85,22 +85,6 @@ const SearchingDriver = ({
 
   return (
     <>
-      {/* Radar over the map */}
-      {!timedOut && (
-        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center pb-40">
-          {[0, 1, 2].map((i) => (
-            <motion.span
-              key={i}
-              className="absolute h-24 w-24 rounded-full border-2 border-primary bg-primary/10"
-              initial={{ scale: 0.3, opacity: 0.8 }}
-              animate={{ scale: 3.5, opacity: 0 }}
-              transition={{ duration: 2.4, repeat: Infinity, delay: i * 0.8, ease: "easeOut" }}
-            />
-          ))}
-          <span className="relative h-5 w-5 rounded-full border-4 border-background bg-primary shadow-lg" />
-        </div>
-      )}
-
       <motion.div
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
