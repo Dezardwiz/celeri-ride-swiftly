@@ -49,7 +49,6 @@ const Driver = () => {
   const handleComplete = async () => {
     const r = activeRide;
     await completeRide();
-    toast.success("Corrida finalizada!");
     if (r) setToRate({ rideId: r.id, passengerId: r.passenger_id });
   };
 
@@ -145,7 +144,7 @@ const Driver = () => {
             )}
           </AnimatePresence>
 
-          <DriverNav activeTab={activeTab} onTabChange={setActiveTab} />
+          {!toRate && <DriverNav activeTab={activeTab} onTabChange={setActiveTab} />}
         </>
       )}
     </div>

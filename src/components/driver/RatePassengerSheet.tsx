@@ -44,12 +44,12 @@ const RatePassengerSheet = ({ rideId, passengerId, onClose }: Props) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-background/80 backdrop-blur-sm"
     >
       <motion.div
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
-        className="w-full max-w-md rounded-t-xl border border-border bg-card p-6 space-y-5"
+        className="max-h-[90dvh] w-full max-w-md space-y-5 overflow-y-auto rounded-t-xl border border-border bg-card p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       >
         <h3 className="font-display text-lg uppercase tracking-wider text-foreground">Avalie o passageiro</h3>
         <div className="flex justify-center gap-2">
